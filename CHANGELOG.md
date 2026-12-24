@@ -3,10 +3,14 @@
 ## [Unreleased]
 
 ### Changed
-- `egui` updated to version 0.34.
+- `tokio-immediate-egui` now requires feature-selecting an `egui` version via one of `"egui-0.34"` through `"egui-0.38"`.
+- Updated `Plugin` trait implementation for egui 0.35+ (`input_hook`/`output_hook` now take `&Context` parameter).
+- Updated `example-imgui-minimal` to use new `dear-app` API (`AppConfig`, `Application` trait, `run` function).
+- Minimum Rust version updated to 1.95.
 
 ### Fixed
 - Fixed various OS/HW-related portability issues in examples.
+- Removed `winit` dependencies from `example-egui` and `example-egui-minimal` to avoid version conflicts.
 
 ### Added
 

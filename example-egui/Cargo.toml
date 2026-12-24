@@ -22,7 +22,8 @@ futures-util.workspace = true
 tokio-util.workspace = true
 
 [dependencies.eframe]
-workspace = true
+version = "0.38"
+default-features = false
 features = [
     "default_fonts",
     "wayland",
@@ -37,13 +38,15 @@ features = [
 ]
 
 [dependencies.egui]
-workspace = true
+version = "0.38"
+default-features = false
 features = [
     "default_fonts",
 ]
 
 [dependencies.egui-wgpu]
-workspace = true
+version = "0.38"
+default-features = false
 features = [
     "default",
 ]
@@ -66,26 +69,6 @@ features = [
 [dependencies.tokio-immediate-egui]
 workspace = true
 features = [
+    "egui-0.38",
     "sync",
-]
-
-[dependencies.wgpu]
-workspace = true
-features = [
-    "dx12",
-    "metal",
-    "vulkan",
-    "gles",
-    "static-dxc",
-    "std",
-    "parking_lot",
-]
-
-[dependencies.winit]
-workspace = true
-features = [
-    "x11",
-    "wayland",
-    "wayland-dlopen",
-    "wayland-csd-adwaita",
 ]

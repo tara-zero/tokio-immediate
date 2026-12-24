@@ -68,13 +68,21 @@ doc:
 clippy:
     # Features does not play well with `--workspace` so we check each crate separately.
     set -x; \
-    for package in \
-            "tokio-immediate" \
-            "tokio-immediate-egui" \
-            "tokio-immediate-tests"; do \
-        cargo clippy --package "${package}" --all-targets --no-default-features -- --deny warnings; \
-        cargo clippy --package "${package}" --all-targets --no-default-features --features "sync" -- --deny warnings; \
+    for EGUI_VERSION in \
+            "0.34" \
+            "0.35" \
+            "0.36" \
+            "0.37" \
+            "0.38"; do \
+        cargo clippy --package "tokio-immediate-egui" --all-targets --no-default-features --features "egui-${EGUI_VERSION}" -- --deny warnings; \
+        cargo clippy --package "tokio-immediate-egui" --all-targets --no-default-features --features "egui-${EGUI_VERSION},sync" -- --deny warnings; \
     done
+
+    cargo clippy --package "tokio-immediate" --all-targets --no-default-features -- --deny warnings
+    cargo clippy --package "tokio-immediate" --all-targets --no-default-features --features "sync" -- --deny warnings
+    cargo clippy --package "tokio-immediate-tests" --all-targets --no-default-features -- --deny warnings
+    cargo clippy --package "tokio-immediate-tests" --all-targets --no-default-features --features "sync" -- --deny warnings
+
     cargo clippy --package "tokio-immediate-example-egui" --all-targets --all-features -- --deny warnings
     cargo clippy --package "tokio-immediate-example-egui-minimal" --all-targets --all-features -- --deny warnings
     cargo clippy --package "tokio-immediate-example-imgui-minimal" --all-targets --all-features -- --deny warnings
@@ -112,11 +120,11 @@ build-release:
             target/release/tokio-immediate-example-imgui-minimal{{ exe_ext }} \
             target/release/tokio-immediate-example-ratatui-minimal{{ exe_ext }}
 
-[doc("Run `cargo test`")]
+[doc("Run `cargo test` (requires EGUI_VERSION)")]
 [group("Development")]
 test *args:
-    cargo test --package "tokio-immediate-tests" --all-targets --no-default-features "${@}"
-    cargo test --package "tokio-immediate-tests" --all-targets --no-default-features --features "sync" "${@}"
+    cargo test --package "tokio-immediate-egui" --all-targets --no-default-features --features "egui-{{ env_var("EGUI_VERSION") }}" "${@}"
+    cargo test --package "tokio-immediate-egui" --all-targets --no-default-features --features "egui-{{ env_var("EGUI_VERSION") }},sync" "${@}"
 
 [doc("Run `cargo fmt --check`")]
 [group("Continuous integration")]

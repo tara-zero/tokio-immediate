@@ -26,36 +26,59 @@
 #![warn(clippy::pedantic)]
 #![warn(clippy::cargo)]
 #![warn(clippy::undocumented_unsafe_blocks)]
+// Different `egui` versions transitively pull in different `syn` versions.
+#![allow(clippy::multiple_crate_versions)]
 
 use ::std::sync::{Arc, RwLock, RwLockReadGuard, RwLockWriteGuard, Weak};
 
+cfg_select! {
+    feature = "egui-0.38" => {
+        use egui_0_38 as egui;
+    }
+    feature = "egui-0.37" => {
+        use egui_0_37 as egui;
+    }
+    feature = "egui-0.36" => {
+        use egui_0_36 as egui;
+    }
+    feature = "egui-0.35" => {
+        use egui_0_35 as egui;
+    }
+    feature = "egui-0.34" => {
+        use egui_0_34 as egui;
+    }
+    _ => {
+        compile_error!("You have to feature select an `egui` version to use.");
+    }
+}
+
 #[cfg(feature = "sync")]
-use ::egui::Ui;
-use ::egui::{Context, FullOutput, OrderedViewportIdMap, Plugin, RawInput, ViewportId};
+use egui::Ui;
+use egui::{Context, FullOutput, OrderedViewportIdMap, Plugin, RawInput, ViewportId};
 
 pub use ::tokio_immediate::tokio;
 
 #[cfg(feature = "sync")]
 #[cfg_attr(docsrs, doc(cfg(feature = "sync")))]
-pub use ::tokio_immediate::sync;
+pub use tokio_immediate::sync;
 #[cfg(feature = "sync")]
 #[cfg_attr(docsrs, doc(cfg(feature = "sync")))]
-pub use ::tokio_immediate::trigger;
+pub use tokio_immediate::trigger;
 
-pub use ::tokio_immediate::parallel;
+pub use tokio_immediate::parallel;
 #[cfg(feature = "sync")]
 #[cfg_attr(docsrs, doc(cfg(feature = "sync")))]
-pub use ::tokio_immediate::serial;
-pub use ::tokio_immediate::single;
-pub use ::tokio_immediate::{
+pub use tokio_immediate::serial;
+pub use tokio_immediate::single;
+pub use tokio_immediate::{
     AsyncCurrentRuntime, AsyncRuntime, AsyncViewport, AsyncWakeUp, AsyncWakeUpCallback,
     AsyncWakeUpGuard, AsyncWaker, AsyncWakerList,
 };
 
-use ::tokio_immediate::parallel::AsyncParallelRunner;
+use tokio_immediate::parallel::AsyncParallelRunner;
 #[cfg(feature = "sync")]
-use ::tokio_immediate::serial::AsyncSerialRunner;
-use ::tokio_immediate::single::AsyncCall;
+use tokio_immediate::serial::AsyncSerialRunner;
+use tokio_immediate::single::AsyncCall;
 
 /// Manages [`AsyncViewport`]s for all egui viewports via a [`Plugin`].
 ///
@@ -484,7 +507,17 @@ impl Plugin for EguiAsyncPlugin {
         }
     }
 
-    fn input_hook(&mut self, input: &mut RawInput) {
+    fn input_hook(
+        &mut self,
+        #[cfg(any(
+            feature = "egui-0.35",
+            feature = "egui-0.36",
+            feature = "egui-0.37",
+            feature = "egui-0.38"
+        ))]
+        _ctx: &Context,
+        input: &mut RawInput,
+    ) {
         let egui_async = self.upgrade();
         let inner = Self::inner(&egui_async.inner);
 
@@ -493,7 +526,17 @@ impl Plugin for EguiAsyncPlugin {
         }
     }
 
-    fn output_hook(&mut self, output: &mut FullOutput) {
+    fn output_hook(
+        &mut self,
+        #[cfg(any(
+            feature = "egui-0.35",
+            feature = "egui-0.36",
+            feature = "egui-0.37",
+            feature = "egui-0.38"
+        ))]
+        _ctx: &Context,
+        output: &mut FullOutput,
+    ) {
         let egui_async = self.upgrade();
         let mut inner = Self::inner_mut(&egui_async.inner);
 
